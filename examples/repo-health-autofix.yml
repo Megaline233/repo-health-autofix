@@ -1,0 +1,41 @@
+name: Repo Health Autofix
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "21 4 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Create missing repository health files
+        run: npx --yes repo-health-autofix@latest --write --owner "${{ github.repository_owner }}" --contact-email "maintainers@example.com"
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: chore/repo-health-autofix
+          delete-branch: true
+          commit-message: "chore: add missing repository health files"
+          title: "chore: auto-fix repository health files"
+          body: |
+            This automated PR adds missing repository health files:
+            - README.md
+            - LICENSE
+            - CONTRIBUTING.md
+            - .github/CODEOWNERS
+            - .github/ISSUE_TEMPLATE/*
+          labels: maintenance,documentation
